@@ -1,0 +1,4 @@
+.work/
+.scratch*
+.vendor/
+__pycache__/
