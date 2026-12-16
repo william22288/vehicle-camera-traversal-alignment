@@ -1,22 +1,16 @@
 ---
 title: "Same route, different traversals"
 subtitle: "Vehicle camera alignment: findings and limitations"
-date: "12 December 2026"
+date: "16 December 2026"
 geometry: margin=0.62in
 fontsize: 9pt
 mainfont: Arial
 colorlinks: true
 ---
 
-# Result
+# 1. Recording characterization
 
-I produced a monotonic, same-camera visual correspondence for the two traversals. The CSV contains **5,348 `runA` picture slots** across both cameras: **5,327 accepted matches**, **19 low-confidence abstentions**, and **2 source pictures the decoder did not emit**. An empty `runB_frame` means no usable match is asserted. Confidence is a ranking score, not a probability.
-
-The provided SHA-256 manifest identifies the unsuffixed HEVC exports as `runA` (February 2025) and the files marked `(1)` as `runB` (April 2024). Both cameras within a run have identical timestamp files. The runs share the route and direction, but have different lighting, weather, and vehicle positions.
-
-## 1. Recording characterization
-
-Counts below distinguish pictures found in the raw stream from images the decoder actually emitted. Sizes are filesystem measurements; dimensions and nominal rate are parsed from the HEVC sequence parameter set (SPS/VUI). The raw exports are elementary HEVC streams without a container.
+Run labels follow the supplied SHA-256 manifest: unsuffixed HEVC files are `runA` (February 2025); files marked `(1)` are `runB` (April 2024). Times are shown in Malaysia time (UTC+08), and the two cameras share identical timestamp files within each run. The raw exports are elementary HEVC streams without a container. File sizes are measured from disk; dimensions, profile, and nominal rate are declared in the HEVC SPS/VUI; picture counts distinguish parsed access units (AUs) from images emitted by the decoder.
 
 | Run / camera | File size | SPS dimensions | Parsed picture AUs / decoded images |
 |:--|--:|:--:|--:|
@@ -57,7 +51,7 @@ Confidence combines appearance similarity (62%), margin over candidates more tha
 
 ![Alignment index drift. A varying offset means a fixed frame offset would be wrong; crosses show low-confidence candidates withheld from the mapping.](alignment_overview.png){width=95%}
 
-Among the decoded runA frames, cam0 accepted 2,667/2,673 (median score 0.850); cam5 accepted 2,660/2,673 (median 0.793). The selected path is monotonic. Its accepted runB-minus-runA offset varies from −111 to +18 frames for cam0 and −110 to +20 for cam5; a single constant offset would fail.
+Of 5,346 decoded runA images, 5,327 passed the cutoff and 19 were withheld; two additional parsed runA picture slots were not decoded. Cam0 accepted 2,667/2,673 (median score 0.850); cam5 accepted 2,660/2,673 (median 0.793). The selected path is monotonic. Its accepted runB-minus-runA offset varies from −111 to +18 frames for cam0 and −110 to +20 for cam5; a single constant offset would fail.
 
 \newpage
 

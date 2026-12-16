@@ -76,7 +76,7 @@ class Page:
 
     def footer(self) -> None:
         self.line(LEFT, 765, RIGHT, 765, GRID, 0.45)
-        self.text(LEFT, 772, "Vehicle camera traversal alignment  |  12 December 2026", 7.0, color=MUTED)
+        self.text(LEFT, 772, "Vehicle camera traversal alignment  |  16 December 2026", 7.0, color=MUTED)
         self.text(RIGHT - 12, 772, str(self.number), 7.0, color=MUTED)
 
 
@@ -161,16 +161,12 @@ def make_page_one() -> Page:
     page.text(LEFT, y, "Same route, different traversals", 19, True, NAVY)
     y += 24
     page.text(LEFT, y, "Vehicle camera alignment  |  Findings and limitations", 10, False, MUTED)
-    y += 22
-    y = section(page, y, "Result")
+    y += 16
     y = paragraph(page, y,
-        "A monotonic, same-camera visual correspondence is provided. The combined CSV covers 5,348 runA picture slots: 5,327 accepted matches, 19 low-confidence abstentions, and 2 source pictures not emitted by the decoder. Empty runB_frame means no match is asserted. Confidence is a ranking score, not a probability.")
-    y = paragraph(page, y,
-        "The SHA-256 manifest identifies unsuffixed exports as runA (February 2025) and files marked (1) as runB (April 2024). Timestamp files are identical across cameras within each run.", size=8.0, color=MUTED)
-
+        "Run labels follow the supplied SHA256SUMS.txt manifest. Capture times are shown in Malaysia time (UTC+08); the timestamp files are identical across cameras within each run.", size=8.0, color=MUTED, after=5)
     y = section(page, y, "1. Recording characterization")
     y = paragraph(page, y,
-        "Filesystem sizes are measured. All SPSs declare 1440 x 1080, Main profile, 8-bit 4:2:0; VUI declares 10 fps. Picture counts are parsed access units (AUs) and images actually emitted by Windows Media Foundation.", size=8.0)
+        "File sizes are measured from disk. All HEVC SPS headers declare 1440 x 1080, Main profile, 8-bit 4:2:0; VUI declares 10 fps. Picture counts are parsed access units (AUs) and images actually emitted by Windows Media Foundation.", size=8.3)
     y = table(page, y,
         [("Run / cam", 84), ("File size", 132), ("SPS resolution", 100), ("Parsed AUs / decoded images", 216)],
         [
@@ -178,26 +174,26 @@ def make_page_one() -> Page:
             ["runA / cam5", "121,896,960 B\n116.25 MiB", "1440 x 1080", "2,674 / 2,673"],
             ["runB / cam0", "69,992,448 B\n66.75 MiB", "1440 x 1080", "2,622 / 2,621"],
             ["runB / cam5", "63,963,136 B\n61.00 MiB", "1440 x 1080", "2,615 / 2,613"],
-        ], font_size=7.1, header_size=7.0)
+        ], font_size=7.6, header_size=7.4)
 
     y = table(page, y,
         [("Run", 48), ("Timestamp rows", 76), ("Capture window (MYT, UTC+08)", 183), ("Span", 65), ("VUI nominal / measured timestamp cadence", 160)],
         [
             ["runB", "2,663 / cam", "13 Apr 2024\n17:12:41.985-17:17:08.477", "266.492 s", "10.000 / 9.989 fps"],
             ["runA", "2,695 / cam", "28 Feb 2025\n14:24:09.580-14:28:39.174", "269.595 s", "10.000 / 9.993 fps"],
-        ], font_size=6.9, header_size=6.8)
+        ], font_size=7.4, header_size=7.2)
     y = paragraph(page, y,
-        "Measured timestamp cadence = (rows - 1) / endpoint span; it is not proven per-picture video PTS. Timestamp lines exceed parsed pictures by 21 for runA and 41 (cam0) / 48 (cam5) for runB, so row i is not video frame i. If the video spans the full window, AU density is inferred at 9.919 fps (runA), 9.839 (runB cam0), and 9.813 (runB cam5). The filename _20_ is not a rate measurement.", size=7.55, leading=9.35)
+        "Measured timestamp cadence = (rows - 1) / endpoint span; it is not proven per-picture video PTS. Timestamp lines exceed parsed pictures by 21 for runA and 41 (cam0) / 48 (cam5) for runB, so row i is not video frame i. If the video spans the full window, AU density is inferred at 9.919 fps (runA), 9.839 (runB cam0), and 9.813 (runB cam5). The filename _20_ is not a rate measurement.", size=7.9, leading=9.6)
 
-    y = paragraph(page, y, "Consecutive timestamp intervals (nanoseconds differenced, then converted to milliseconds):", size=7.7, after=2)
+    y = paragraph(page, y, "Timestamp intervals: consecutive nanosecond values differenced and converted to milliseconds.", size=7.9, after=2)
     y = table(page, y,
         [("Run", 42), ("Mean", 54), ("Min", 54), ("P05", 54), ("Median", 59), ("P95", 54), ("Max", 62), ("Gaps >1.5x median", 153)],
         [
             ["runB", "100.110", "87.159", "95.069", "100.017", "104.884", "396.887", "1"],
             ["runA", "100.072", "88.829", "95.526", "99.947", "104.605", "300.823", "1"],
-        ], font_size=7.0, header_size=6.9)
+        ], font_size=7.4, header_size=7.2)
     y = paragraph(page, y,
-        "One long gap occurs in each run (about 397 ms and 301 ms); it may reflect a capture gap or delayed timestamp, but these files do not establish cause. Interval statistics describe timestamp rows, not a repaired video timeline.", size=7.65, leading=9.3)
+        "One long gap occurs in each run (about 397 ms and 301 ms); it may reflect a capture gap or delayed timestamp, but these files do not establish cause. Interval statistics describe timestamp rows, not a repaired video timeline.", size=7.9, leading=9.6)
     if y > 752:
         raise ValueError(f"page 1 content overflow: {y:.1f}")
     page.footer()
@@ -221,7 +217,7 @@ def make_page_two() -> Page:
     page.image(chart, LEFT + 4, y + 2, CONTENT_W - 8, 230)
     y += 240
     y = paragraph(page, y,
-        "Offset drift (runB index - runA index) makes the non-constant mapping visible; crosses are withheld candidates. Of decoded runA images, cam0 accepted 2,667/2,673 (median score 0.850), cam5 2,660/2,673 (median 0.793). Accepted offsets range -111 to +18 frames for cam0 and -110 to +20 for cam5.", size=7.9, leading=9.8, after=2)
+        "Offset drift (runB index - runA index) makes the non-constant mapping visible; crosses are withheld candidates. Of 5,346 decoded runA images, 5,327 passed the cutoff and 19 were withheld; two additional parsed runA picture slots were not decoded. Cam0 accepted 2,667/2,673 (median score 0.850); cam5 accepted 2,660/2,673 (median 0.793). Accepted offsets range -111 to +18 frames for cam0 and -110 to +20 for cam5.", size=7.9, leading=9.8, after=2)
     if y > 752:
         raise ValueError(f"page 2 content overflow: {y:.1f}")
     page.footer()
@@ -248,9 +244,6 @@ def make_page_three() -> Page:
     y = paragraph(page, y,
         "For emitted pictures, frame indices are zero-based decoder output order. The files contain no source picture IDs or per-picture presentation timestamps, so timestamp-file lines cannot be joined to decoded frames. The unresolved runA slots are bookkeeping placeholders, not proven original IDs. The temporary MP4 wrapper used a declared 10 fps only to enable decoding; this does not restore capture timing.", size=8.5, leading=11.0)
 
-    y = section(page, y, "What the count means", level=2)
-    y = paragraph(page, y,
-        "The mapping has 5,327 accepted pairs, 19 confidence-based abstentions, and 2 undecoded runA slots (21 blank runB_frame cells in total). The high accepted share is a coverage statistic. It should not be presented as frame-level precision.", size=8.5, leading=11.0)
     if y > 752:
         raise ValueError(f"page 3 content overflow: {y:.1f}")
     page.footer()
